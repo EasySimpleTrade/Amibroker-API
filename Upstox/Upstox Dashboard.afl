@@ -121,7 +121,7 @@ if(StaticVarGetText("UPXTOKEN"+USERNUM) == "" AND LOGDATE1 == NOWDATE  AND ACSTO
 _TRACE("Setting Upstox Session "+USERNUM);
 StaticVarSetText("UPXUSERID"+USERNUM,USERID1);
 StaticVarSetText("UPXTOKEN"+USERNUM,ACSTOK1);
-ShellExecute(LIMITSSCRIPT1," \""+StaticVarGetText("UPXUSERID"+USERNUM)+"\" \""+StaticVarGetText("UPXTOKEN"+USERNUM)+"\" ","",EnCMD);
+ShellExecute(LIMITSSCRIPT1," \""+StaticVarGetText("UPXTOKEN"+USERNUM)+"\" ","",EnCMD);
 }
 
  //DataFeed
