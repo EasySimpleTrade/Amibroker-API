@@ -10,8 +10,8 @@ var API_DIR = "C:\\API";
 var SCRIPTS_DIR = API_DIR + "\\Scripts";
 var FILES_DIR = API_DIR + "\\Files";
 
-var FLATTRADE_URL =
-    "https://raw.githubusercontent.com/EasySimpleTrade/Amibroker-API/main/Flattrade/";
+var FlatTrade_URL =
+    "https://raw.githubusercontent.com/EasySimpleTrade/Amibroker-API/main/FlatTrade/";
 
 // --------------------------------------------------
 // CREATE DIRECTORY
@@ -120,7 +120,7 @@ function downloadPythonFiles() {
 
     for (var i = 0; i < files.length; i++) {
 
-        var url = FLATTRADE_URL +
+        var url = FlatTrade_URL +
             encodeURIComponent(files[i]);
 
         var destination = SCRIPTS_DIR + "\\" + files[i];
@@ -148,7 +148,7 @@ function downloadAFLFiles(amiBrokerRoot) {
 
     for (var i = 0; i < files.length; i++) {
 
-        var url = FLATTRADE_URL +
+        var url = FlatTrade_URL +
             encodeURIComponent(files[i]);
 
         var destination = formulasDir + "\\" + files[i];
@@ -170,7 +170,7 @@ function downloadInputsFile() {
     if (!fso.FileExists(filePath)) {
 
         downloadFile(
-            FLATTRADE_URL + "FlatTradeInputs%201.csv",
+            FlatTrade_URL + "FlatTradeInputs%201.csv",
             filePath
         );
     }
@@ -180,7 +180,7 @@ function downloadInputsFile() {
 // MAIN SETUP
 // --------------------------------------------------
 
-function SetupFlattrade() {
+function SetupFlatTrade() {
 
     var installations = detectAmiBroker();
 
@@ -214,13 +214,13 @@ function SetupFlattrade() {
     }
 
     shell.Popup(
-        "FLATTRADE SETUP COMPLETED SUCCESSFULLY\n\n" +
+        "FlatTrade SETUP COMPLETED SUCCESSFULLY\n\n" +
         "AmiBroker Installed: " + installedNames.join(" & ") +
         "\n\nPython scripts: C:\\API\\Scripts" +
         "\nAFL files: AmiBroker Custom Formulas" +
         "\nInputs: C:\\API\\Files",
         0,
-        "EasySimpleTrade - Flattrade Setup",
+        "EasySimpleTrade - FlatTrade Setup",
         64
     );
 }
@@ -231,7 +231,7 @@ function SetupFlattrade() {
 
 try {
 
-    SetupFlattrade();
+    SetupFlatTrade();
 
 } catch (e) {
 
