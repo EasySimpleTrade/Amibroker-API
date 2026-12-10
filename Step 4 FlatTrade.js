@@ -11,7 +11,7 @@ var SCRIPTS_DIR = API_DIR + "\\Scripts";
 var FILES_DIR = API_DIR + "\\Files";
 
 var FlatTrade_URL =
-    "https://raw.githubusercontent.com/EasySimpleTrade/Amibroker-API/main/FlatTrade/";
+    "https://raw.githubusercontent.com/EasySimpleTrade/Amibroker-API/main/Flattrade/";
 
 // --------------------------------------------------
 // CREATE DIRECTORY
