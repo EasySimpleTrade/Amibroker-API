@@ -1,3 +1,4 @@
+
 var shell = WScript.CreateObject("WScript.Shell");
 var fso = WScript.CreateObject("Scripting.FileSystemObject");
 
@@ -11,14 +12,12 @@ function downloadFile(url, destPath) {
         http.send();
 
         if (http.status === 200) {
-
             var stream = WScript.CreateObject("ADODB.Stream");
             stream.Open();
-            stream.Type = 1; // Binary
+            stream.Type = 1;
             stream.Write(http.responseBody);
-            stream.SaveToFile(destPath, 2); // Overwrite
+            stream.SaveToFile(destPath, 2);
             stream.Close();
-
         } else {
             throw new Error("HTTP error: " + http.status);
         }
@@ -37,7 +36,6 @@ function downloadFile(url, destPath) {
 // ==========================================
 function makeDir(path) {
     if (!fso.FolderExists(path)) {
-
         var result = shell.Run(
             'cmd /c mkdir "' + path + '"',
             0,
@@ -57,7 +55,6 @@ function makeDir(path) {
 // CHECK CURL
 // ==========================================
 function checkCurl() {
-
     var result = shell.Run(
         'cmd /c where curl.exe >nul 2>&1',
         0,
@@ -72,7 +69,6 @@ function checkCurl() {
 // CHECK PYTHON
 // ==========================================
 function checkPython() {
-
     var result = shell.Run(
         'cmd /c python.exe --version >nul 2>&1',
         0,
@@ -87,7 +83,6 @@ function checkPython() {
 // CHECK PYTHON LIBRARY
 // ==========================================
 function checkPythonLibrary(importName) {
-
     var result = shell.Run(
         'python.exe -c "import ' + importName + '"',
         0,
@@ -99,9 +94,8 @@ function checkPythonLibrary(importName) {
 
 
 // ==========================================
-// AMIBROKER DATABASE, FOLDERS, FORMATS
+// PREPARE AMIBROKER
 // ==========================================
-
 function prepareAmiBroker(root, bitness, status) {
 
     var dbDir = root + "\\Databases";
@@ -109,7 +103,6 @@ function prepareAmiBroker(root, bitness, status) {
     var formatsDir = root + "\\Formats";
 
     var estDatabase = dbDir + "\\EST";
-    var estDatabaseSkipped = false;
 
     // ==========================================
     // CREATE AMIBROKER FOLDERS
@@ -124,8 +117,6 @@ function prepareAmiBroker(root, bitness, status) {
     // ==========================================
 
     if (fso.FolderExists(estDatabase)) {
-
-        estDatabaseSkipped = true;
 
         status.push(
             "EST database exists (" + bitness + "), download skipped."
@@ -209,9 +200,7 @@ function prepareAmiBroker(root, bitness, status) {
     ];
 
     for (var i = 0; i < files.length; i++) {
-
         downloadFile(files[i][0], files[i][1]);
-
     }
 
     // ==========================================
@@ -239,7 +228,7 @@ function prepareAmiBroker(root, bitness, status) {
 
 
 // ==========================================
-// AMIBROKER DATABASE, FOLDERS, FORMATS
+// SETUP AMIBROKER
 // ==========================================
 function SetupAmiBroker() {
 
@@ -379,30 +368,13 @@ function SetupAmiBroker() {
         message += "\n\n" + status.join("\n");
     }
 
+    // ONE FINAL SUCCESS POPUP
     WScript.Echo(message);
 }
 
 
 // ==========================================
-// MAIN
-// ==========================================
-try {
-
-    SetupAmiBroker();
-
-}
-catch (err) {
-
-    WScript.Echo(
-        "AmiBroker preparation failed:\n\n" +
-        (err.description || err.message || err)
-    );
-
-}
-
-
-// ==========================================
-// MAIN
+// MAIN - EXECUTE ONLY ONCE
 // ==========================================
 try {
 
