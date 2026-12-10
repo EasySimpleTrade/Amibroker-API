@@ -1,0 +1,202 @@
+/*
+VALLAKKOTTAI MURUGAN THUNAI
+Easy Simple Trading Solutions
+Telegram @easysimpletrade
+Website https://easysimpletrade.blogspot.com
+Youtube https://www.youtube.com/@easysimpletrade
+GitHub https://github.com/EasySimpleTrade
+*/
+
+RequestTimedRefresh(1,False);
+GfxSetOverlayMode(2);
+
+_SECTION_BEGIN("Shoonya LiveData");
+FEEDSCRIPTNAME = ParamList("Feed Script Name","Shoonya Candle Feed|Shoonya Tick Feed",0);
+
+_SECTION_BEGIN("Shoonya Backfill");
+NUMDAYBF= Param("Number of Days to Backfilll",7,0,750,1);
+PARABF = Param("Number of Parallel Backfill",5,1,50,1);
+
+_SECTION_BEGIN("Shoonya Historical Data");
+FILETODOHD =  Paramlist("Historical Data download Master","ScripMaster|NIFTYMaster|BANKNIFTYMaster|SENSEXMaster|NSEEquityFuturesMaster|NSEEquityMaster|OptionsMaster|SILVERMICMaster|IndexMaster|Temp",0);
+iEXPDATEHDF = ParamDate("Historical Data from",Now(1),2);
+EXPDATEHDF = DateTimeFormat("%d",iEXPDATEHDF)+"-"+StrToUpper( DateTimeFormat("%m",iEXPDATEHDF))+"-"+DateTimeFormat("%Y",iEXPDATEHDF);
+iEXPDATEHDT = ParamDate("Historical DataTo",Now(1),2);
+EXPDATEHDT = DateTimeFormat("%d",iEXPDATEHDT)+"-"+StrToUpper( DateTimeFormat("%m",iEXPDATEHDT))+"-"+DateTimeFormat("%Y",iEXPDATEHDT);
+ENIMPORTDATAHD = ParamList("Import Downloaded Hist Data","Yes|No");
+ENDELETEDATAHD = ParamList("Delete DownladedHist Data","Yes|No");
+TIMEFRAMEHD= ParamList("Historical Data TimeFrame ","1|3|5|10|15|30|60|120");
+PARAHD = Param("Number of Parallel Hist Downloads",5,1,50,1);
+
+_SECTION_BEGIN("EOD Data");
+FILETODOED =  Paramstr("EOD Data download List","EODList");
+iEXPDATEEDF = ParamDate("EOD Data from",Now(1),2);
+EXPDATEEDF = DateTimeFormat("%d",iEXPDATEEDF)+"-"+StrToUpper( DateTimeFormat("%m",iEXPDATEEDF))+"-"+DateTimeFormat("%Y",iEXPDATEEDF);
+iEXPDATEEDT = ParamDate("EOD DataTo",Now(1),2);
+EXPDATEEDT = DateTimeFormat("%d",iEXPDATEEDT)+"-"+StrToUpper( DateTimeFormat("%m",iEXPDATEEDT))+"-"+DateTimeFormat("%Y",iEXPDATEEDT);
+ENIMPORTDATAED = ParamList("Import Downloaded EOD Data","Yes|No");
+ENDELETEDATAED = ParamList("Delete Downladed EOD Data","Yes|No");
+PARAED = Param("Number of Parallel EOD Downloads",25,1,50,1);
+
+_SECTION_BEGIN("Shoonya Dashboard");
+RESPPATH = ParamStr("Path to Response Files","R:\\");
+SCRIPTPATH = ParamStr("Path to  Data Files","C:\\API\\Scripts\\");
+USERNUM = Param("User Number",1,1,100,1);
+EnCMD = ParamToggle("Show CMD Window","No|Yes",1);
+
+LOGINFILE1 = RESPPATH+"ShoonyaLogin"+USERNUM+".txt";
+LIMITSFILE1 = RESPPATH+"ShoonyaLimits"+USERNUM+".txt";
+LOGINSCRIPT1 = SCRIPTPATH+"Shoonya Login "+USERNUM+".py";
+LIMITSSCRIPT1 = SCRIPTPATH+"Shoonya Limits "+USERNUM+".py";
+FEEDSCRIPT = SCRIPTPATH+FEEDSCRIPTNAME+".py";
+BACKSCRIPT = SCRIPTPATH+"Shoonya Backfill.py";
+HISTSCRIPT = SCRIPTPATH+"Shoonya HistData.py";
+EODSCRIPT = SCRIPTPATH+"Shoonya EODData.py";
+
+
+
+//Button
+HX = Param("Button Horizontal Position",0,0,164);
+HY = Param("Button Vertical Position",0,0,89);
+
+PX = 10;//round(Status("pxwidth")/164);
+PY = 10;//round(Status("pxheight")/89);
+
+GuiButton( "Login",1,  PX*2+PX*HX, PY*4+PY*HY, PX*7, PY*3, notifyClicked );
+GuiButton( "Live Data",2,  PX*10+PX*HX, PY*4+PY*HY, PX*7, PY*3, notifyClicked );
+GuiButton( "Limits",3,  PX*18+PX*HX, PY*4+PY*HY, PX*7, PY*3, notifyClicked );
+
+GuiButton( "Hist Data",4,  PX*2+PX*HX, PY*8+PY*HY, PX*7, PY*3, notifyClicked );
+GuiButton( "Backfill",5,  PX*10+PX*HX, PY*8+PY*HY, PX*7, PY*3, notifyClicked );
+GuiButton( "EOD Data",6,  PX*18+PX*HX, PY*8+PY*HY, PX*7, PY*3, notifyClicked );
+
+GuiSetColors( 1, 1, 2, colorBlack, colorLime,colorGreen,-1,colorGreen);
+GuiSetColors( 2, 6, 2, colorBlack, colorYellow, colorGold,-1,colorGold );
+
+GUIEVEID = GuiGetEvent( 0, 0 );
+GUIEVENT = GuiGetEvent( 0, 1 );
+
+//Login
+if(GUIEVEID == 1 AND GUIEVENT == 1 )
+{
+fdelete(LOGINFILE1);
+fdelete(LIMITSFILE1);
+StaticVarRemove("SHO*");
+ShellExecute(LOGINSCRIPT1,"","",EnCMD);
+}
+
+fh = fopen(LOGINFILE1, "r" );
+LOGSTATS1 = LOGERROR1 = ACSTOK1 = LOGDATE1 = USERID1 = "";
+if( fh )
+ {
+     while( ! feof( fh ) )
+     {         
+         line = fgets( fh );
+         key = StrExtract( line, 0 );              
+         if ( key == "token" )
+         { 
+         ACSTOK1 = StrTrim(StrExtract(line,1),"",2);   
+         }
+         if ( key == "stat" )
+         { 
+         LOGSTATS1 = StrTrim(StrExtract(line,1),"",2);  
+         }
+         if ( key == "emsg" )
+         { 
+         LOGERROR1 = StrTrim(StrExtract(line,1),"",2);  
+         }if ( key == "date" )
+         { 
+         LOGDATE1 = StrTrim(StrExtract(line,1),"",2);     
+         }
+         if ( key == "user" )
+         { 
+         USERID1 = StrTrim(StrExtract(line,1),"",2);            
+         }
+     }
+     fclose( fh );
+ }
+ 
+
+NOWDATE = DateTimeFormat( "%d", Now(5) ); 
+
+if(StaticVarGetText("SHOTOKEN"+USERNUM) == "" AND LOGSTATS1 == "Ok" AND LOGDATE1 == NOWDATE  AND ACSTOK1 != "")
+{
+_TRACE("Setting Shoonya Session "+USERNUM);
+StaticVarSetText("SHOUSERID"+USERNUM,USERID1);
+StaticVarSetText("SHOTOKEN"+USERNUM,ACSTOK1);
+ShellExecute(LIMITSSCRIPT1," \""+StaticVarGetText("SHOUSERID"+USERNUM)+"\" \""+StaticVarGetText("SHOTOKEN"+USERNUM)+"\" ","",EnCMD);
+}
+
+ //DataFeed
+if(GUIEVEID == 2 AND GUIEVENT == 1 )
+{
+ShellExecute(FEEDSCRIPT,"","",1);
+}
+
+//Limits
+if(GUIEVEID == 3 AND GUIEVENT == 1  AND StaticVarGetText("SHOTOKEN"+USERNUM) != "" )
+{
+ShellExecute(LIMITSSCRIPT1," \""+StaticVarGetText("SHOUSERID"+USERNUM)+"\" \""+StaticVarGetText("SHOTOKEN"+USERNUM)+"\" ","",EnCMD);
+}
+
+fh = fopen( LIMITSFILE1, "r" );
+
+LIMSTATS1 = LIMCASH1 = LIMERROR1 = "";
+if( fh )
+ {
+     while( ! feof( fh ) )
+     {         
+         line = fgets( fh );
+         key = StrExtract( line, 0 );               
+         if ( key == "stat" )
+         { 
+         LIMSTATS1 = StrTrim(StrExtract(line,1),"",2);    
+         }
+         if ( key == "emsg" )
+         { 
+         LIMERROR1 = StrTrim(StrExtract(line,1),"",2);
+            
+         }if ( key == "cash" )
+         { 
+         LIMCASH1 = StrTrim(StrExtract(line,1),"",2);     
+         }
+     }
+     fclose( fh );
+ } 
+
+  //HistData
+if(GUIEVEID == 4 AND GUIEVENT == 1 )
+{
+ShellExecute(HISTSCRIPT," \""+EXPDATEHDF+"\" \""+EXPDATEHDT+"\" \""+ENIMPORTDATAHD+"\" \""+ENDELETEDATAHD+"\" \""+FILETODOHD+"\" \""+TIMEFRAMEHD+"\" \""+PARAHD+"\"","",1);
+}
+
+ //Backfill
+if(GUIEVEID == 5 AND GUIEVENT == 1 )
+{
+ShellExecute(BACKSCRIPT," \""+NUMDAYBF+"\" \""+PARABF+"\" ","",1);
+}
+
+ //EOD Data
+if(GUIEVEID == 6 AND GUIEVENT == 1 )
+{
+ShellExecute(EODSCRIPT," \""+EXPDATEEDF+"\" \""+EXPDATEEDT+"\" \""+ENIMPORTDATAED+"\" \""+ENDELETEDATAED+"\" \""+FILETODOED+"\"  \""+PARAED+"\"","",1);
+}
+
+ //GFX  
+GfxSetBkMode(1);
+GfxSelectFont("Verdhana", 14, 700, False ); 
+GfxSetTextColor(colorBrightGreen);
+GfxTextOut("Shoonya",PX*2,PY*1.5);
+ 
+
+StatusLogin1 = WriteIf(LOGDATE1 != NOWDATE, "Please Login",  WriteIf(LOGERROR1 != "", LOGERROR1, WriteIf(LOGSTATS1 != "Ok", "Login Error", USERID1+" "+"Login Succesfull")));
+
+ColorLogin1 = IIf(StatusLogin1 == USERID1+" "+"Login Succesfull",colorBrightGreen,colorRed);
+GfxSetTextColor(ColorLogin1);
+
+StatusLimit1 = WriteIf(LIMSTATS1 != "Ok",LIMERROR1, WriteIf(LIMSTATS1 == "Ok" AND LOGDATE1 == NOWDATE,"Cash "+ LIMCASH1,"Get Limits"));
+
+GfxTextOut(StatusLogin1+"          "+StatusLimit1,PX*30+PX*HX,PY*4.5+PY*HY);
+ 
+
+
