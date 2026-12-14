@@ -184,12 +184,12 @@ def generate_access_token(auth_code, inputs):
     if "access_token" not in res:
         raise Exception(f"Token generation failed: {res}")
 
-    emsg = res.get("emsg", "")
+    
     dict_to_csv({
         "token": res.get("susertoken", ""),
         "stat": res.get("stat", ""),
-        "emsg": emsg,
-        "dmsg": emsg,
+        "emsg": res.get("emsg", ""),
+        "dmsg": res.get("dmsg", ""),
         "date": datetime.now().strftime("%d"),
         "user": user_id,
     }, LOGIN_FILE)
