@@ -116,6 +116,7 @@ def get_apitoken(code, out_file):
         token = response_data.get("token", "")
         stat = response_data.get("stat", "")
         emsg = response_data.get("emsg", "")
+        dmsg = response_data.get("dmsg", "")
 
         if token:
             today_date = datetime.now().strftime('%d')
