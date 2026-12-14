@@ -86,7 +86,7 @@ ShellExecute(LOGINSCRIPT1,"","",EnCMD);
 }
 
 fh = fopen(LOGINFILE1, "r" );
-LOGSTATS1 = LOGERROR1 = ACSTOK1 = LOGDATE1 = USERID1 = "";
+LOGSTATS1 = LOGERROR1 = LOGWARN1 = ACSTOK1 = LOGDATE1 = USERID1 = "";
 if( fh )
  {
      while( ! feof( fh ) )
@@ -104,7 +104,12 @@ if( fh )
          if ( key == "emsg" )
          { 
          LOGERROR1 = StrTrim(StrExtract(line,1),"",2);  
-         }if ( key == "date" )
+         }
+         if ( key == "dmsg" )
+         { 
+         LOGWARN1 = StrTrim(StrExtract(line,1),"",2);  
+         }          
+         if ( key == "date" )
          { 
          LOGDATE1 = StrTrim(StrExtract(line,1),"",2);     
          }
@@ -189,7 +194,7 @@ GfxSetTextColor(colorBrightGreen);
 GfxTextOut("Shoonya",PX*2,PY*1.5);
  
 
-StatusLogin1 = WriteIf(LOGDATE1 != NOWDATE, "Please Login",  WriteIf(LOGERROR1 != "", LOGERROR1, WriteIf(LOGSTATS1 != "Ok", "Login Error", USERID1+" "+"Login Succesfull")));
+StatusLogin1 = WriteIf(LOGDATE1 != NOWDATE, "Please Login",  WriteIf(LOGERROR1 != "", LOGERROR1, WriteIf(LOGSTATS1 != "Ok", "Login Error", WriteIf(LOGWARN1 != "", "Login Succesfull | Warning "+LOGWARN1,USERID1+" "+"Login Succesfull"))));
 
 ColorLogin1 = IIf(StatusLogin1 == USERID1+" "+"Login Succesfull",colorBrightGreen,colorRed);
 GfxSetTextColor(ColorLogin1);
