@@ -13,31 +13,34 @@ from playwright.sync_api import sync_playwright
 # CONFIGURATION & FILE PATHS
 # ==========================================
 LOGIN_FILE = r"R:\ShoonyaLogin1.txt"
-INPUTS_FILE = r"C:\API\Files\ShoonyaInputs 1.csv"
+INPUTS_FILE = r"C:\API\Files\ShoonyaInputs 1.csv"   # needs: UserID, Password, TOTPKey, APISecret, BrowserShow (yes/no)
 TOKEN_URL = "https://api.shoonya.com/NorenWClientAPI/GenAcsTok"
 
-#HEADLESS = False
 CODE_WAIT_SECS = 60
 
 FIELDS = "input:visible:not([type='hidden']):not([type='checkbox']):not([type='radio'])"
 LOGIN_BTN = "xpath=//button[normalize-space()='LOGIN']"
+NEW_PASSWORD_BOX = "#cnfrmPwd"           # shown when the password has expired
+POPUP = "smart-window[opened]"           # any popup / dialog Shoonya shows
+
+
+class LoginProblem(Exception):
+    """Raised when the Shoonya page shows a problem (password expired, popup message ...)."""
 
 
 # ==========================================
 # COMMON UTILITY FUNCTIONS
 # ==========================================
 
-#Read CSV as Dictonary
 def read_csv_dict(file_path):
-    data_dict = {}
-    with open(file_path, mode='r') as file:
-        reader = csv.reader(file)
-        for row in reader:
-            if not row:
+    """Reads a key,value CSV file into a dictionary."""
+    data = {}
+    with open(file_path, mode="r", newline="") as f:
+        for row in csv.reader(f):
+            if len(row) < 2:
                 continue
-            key, value = row
-            data_dict[key] = value
-    return data_dict
+            data[row[0].strip()] = row[1].strip()
+    return data
 
 
 def dict_to_csv(dictionary, out_file):
@@ -62,16 +65,6 @@ def get_safe_totp(totp_secret, wait_margin=55):
     return code
 
 
-def wait_for_capture(page, captured, timeout):
-    """Waits (using Playwright's wait so events fire) until a URL is captured."""
-    start = time.time()
-    while not captured["url"]:
-        if time.time() - start > timeout:
-            raise TimeoutError(f"Timed out waiting for code. Last page URL: {page.url}")
-        page.wait_for_timeout(200)
-    return captured["url"]
-
-
 # ==========================================
 # SHOONYA-SPECIFIC FUNCTIONS
 # ==========================================
@@ -79,8 +72,7 @@ def wait_for_capture(page, captured, timeout):
 def start_shoonya_capture(page):
     """
     Captures the first URL containing code= and 'shoonya'. Watches requests,
-    navigations and redirect Location headers, so the code is caught even if
-    the final page ("access only for API users") does not show it.
+    navigations and redirect Location headers.
     """
     captured = {"url": None}
 
@@ -101,17 +93,48 @@ def start_shoonya_capture(page):
     return captured
 
 
+def get_page_problem(page):
+    """Returns a message if the page shows a password-expired box or another popup, else None."""
+    try:
+        if page.locator(NEW_PASSWORD_BOX).is_visible():
+            return ("PASSWORD EXPIRED - Shoonya is asking for a new password. "
+                    "Change it on the Shoonya website, then update Password in the inputs CSV.")
+        popup = page.locator(POPUP)
+        if popup.count() and popup.first.is_visible():
+            text = " ".join(popup.first.inner_text().split())
+            return f"Shoonya shows a popup: {text[:300]}"
+    except Exception:
+        pass   # page is changing / closing; try again on the next check
+    return None
+
+
+def wait_for_code(page, captured, timeout):
+    """
+    Waits for the auth code URL. Stops early with LoginProblem if the page shows
+    a password-expired box or popup. Raises TimeoutError if nothing happens.
+    """
+    start = time.time()
+    while not captured["url"]:
+        problem = get_page_problem(page)
+        if problem:
+            raise LoginProblem(problem)
+        if time.time() - start > timeout:
+            raise TimeoutError(f"No code received in {timeout} seconds. Page URL: {page.url}")
+        page.wait_for_timeout(300)   # Playwright wait, so events keep firing
+    return captured["url"]
+
+
 def submit_credentials(page, inputs, otp):
     """Fills user id, password, OTP and clicks LOGIN."""
     fields = page.locator(FIELDS)
     fields.nth(0).fill(inputs["UserID"])
     fields.nth(1).fill(inputs["Password"])
     fields.nth(2).fill(otp)
-    page.locator(LOGIN_BTN).click()
+    page.locator(LOGIN_BTN).click(timeout=10000)
 
 
 def get_auth_code(page, inputs):
-    """Shoonya browser login. Retries once with a fresh OTP only if the login form is still showing."""
+    """Shoonya browser login. Retries once with a fresh OTP, then gives up with a clear message."""
     user_id = inputs["UserID"]
     client_id = user_id + "_U"
     login_url = (f"https://trade.shoonya.com/OAuthlogin/investor-entry-level/login"
@@ -127,13 +150,13 @@ def get_auth_code(page, inputs):
         submit_credentials(page, inputs, get_safe_totp(inputs["TOTPKey"]))
         print(f"Credentials submitted (attempt {attempt}). Capturing auth code...")
         try:
-            url = wait_for_capture(page, captured, CODE_WAIT_SECS)
+            url = wait_for_code(page, captured, CODE_WAIT_SECS)
             break
         except TimeoutError as e:
             print(e)
-            # If the login form is gone we are on another page; retrying would not help.
             if attempt == 2 or page.locator(LOGIN_BTN).count() == 0:
-                raise Exception(f"Could not capture auth code. Page URL: {page.url}")
+                raise Exception(f"NO AUTH CODE RECEIVED after {attempt} attempt(s). "
+                                f"Check UserID, Password, TOTPKey. Page URL: {page.url}")
             print("Login form still showing, retrying with a fresh OTP...")
 
     print("Captured URL:", url)
@@ -180,18 +203,17 @@ def generate_access_token(auth_code, inputs):
 if __name__ == "__main__":
     try:
         inputs = read_csv_dict(INPUTS_FILE)
-
-        if inputs["BrowserShow"].lower() == 'yes':
-            HEADLESS = False
-        else:
-            HEADLESS = True        
+        HEADLESS = inputs.get("BrowserShow", "yes").lower() != "yes"
 
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=HEADLESS, args=["--window-size=1920,1080"])
-            page = browser.new_context().new_page()
-            auth_code = get_auth_code(page, inputs)
-            browser.close()
+            try:
+                page = browser.new_context().new_page()
+                auth_code = get_auth_code(page, inputs)
+            finally:
+                browser.close()
 
         generate_access_token(auth_code, inputs)
     except Exception as e:
-        print(f"An error occurred: {e}")
+        print(f"\nLOGIN FAILED: {e}")
+        input("Press Enter to exit ...")   # keeps the window open when started by double click
