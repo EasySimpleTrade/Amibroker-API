@@ -16,18 +16,18 @@ NESUFFIX = ParamStr("Suffix for Equity Symbols", "");
 FUSUFFIX = ParamList("Suffix for Futures Symbols", "|-I|-II|-III",1);
 OPSUFFIX = ParamList("Suffix for Options Symbols","|-I|-II|-III",1);
 DFEED = ParamList("Data Feed", "EST|Amifeed|EqualSolutions",0);
-BROSYM = ParamList("Broker Symbol Format","yes|no",1);
+BROSYM = ParamList("Broker Symbol Format","no|yes",0);
 RESPPATH = ParamStr("Path to Response Files","R:\\");
 DATAPATH = ParamStr("Path to  Data Files","C:\\API\\Scripts\\");
 _SECTION_END();
 
 _SECTION_BEGIN("NSE Equity");
-IMPORTNE = ParamList("NSE Equity Import SymInfo","yes|no",1);
+IMPORTNE = ParamList("NSE Equity Import SymInfo","no|yes",1);
 EQLIST= ParamList("NSE Equity List Name","NSEEquity|Temp",0);
 _SECTION_END();
 
 _SECTION_BEGIN("NSE Futures");
-IMPORTSF = ParamList("Stock FnO Import SymInfo","yes|no",1);
+IMPORTSF = ParamList("Stock FnO Import SymInfo","no|yes",1);
 iEXPDATEME = ParamDate("Monthly Exp Date",Now(1),2);
 EXPDATEME = DateTimeFormat("%d",iEXPDATEME)+"-"+DateTimeFormat("%b",iEXPDATEME)+"-"+DateTimeFormat("%Y",iEXPDATEME);
 _SECTION_END();
@@ -38,10 +38,10 @@ iEXPDATEN5 = ParamDate("Nifty Options Exp Date",Now(1),2);
 EXPDATEN5 = DateTimeFormat("%d",iEXPDATEN5)+"-"+DateTimeFormat("%b",iEXPDATEN5)+"-"+DateTimeFormat("%Y",iEXPDATEN5);
 STRIKEMINN5 = Param("Nifty from Strike",22000,1,100000);
 STRIKEMAXN5 = Param("Nifty to Strike",26000,1,100000);
-ISWKYN5 = ParamToggle( "Nifty Expry Weekly|Monthly", "Monthly|Weekly",0);
-FUTURESN5 = ParamList("Nifty Futures Token","yes|no",0);
-OPTIONSN5 = ParamList("Nifty Options Token","yes|no",0);
-IMPORTN5 = ParamList("Nifty Import SymInfo","yes|no",1);
+ISWKYN5 = ParamToggle( "Nifty Expry Weekly|Monthly", "Monthly|Weekly",1);
+FUTURESN5 = ParamList("Nifty Futures Token","no|yes",1);
+OPTIONSN5 = ParamList("Nifty Options Token","no|yes",1);
+IMPORTN5 = ParamList("Nifty Import SymInfo","no|yes",1);
 
 _SECTION_END();
 
@@ -50,9 +50,9 @@ _SECTION_BEGIN("BANKNIFTY");
 
 STRIKEMINBN = Param("BankNifty from Strike",40000,1,100000);
 STRIKEMAXBN = Param("BankNifty to Strike",60000,1,100000);
-FUTURESBN = ParamList("BankNifty Futures Token","yes|no",0);
-OPTIONSBN = ParamList("BankNifty Options Token","yes|no",0);
-IMPORTBN = ParamList("BankNifty Import SymInfo","yes|no",1);
+FUTURESBN = ParamList("BankNifty Futures Token","no|yes",1);
+OPTIONSBN = ParamList("BankNifty Options Token","no|yes",1);
+IMPORTBN = ParamList("BankNifty Import SymInfo","no|yes",1);
 _SECTION_END();
 
 
@@ -64,10 +64,10 @@ iEXPDATESX = ParamDate("Sensex Options Exp Date",Now(1),2);
 EXPDATESX = DateTimeFormat("%d",iEXPDATESX)+"-"+DateTimeFormat("%b",iEXPDATESX)+"-"+DateTimeFormat("%Y",iEXPDATESX);
 STRIKEMINSX = Param("Sensex from Strike",70000,1,100000);
 STRIKEMAXSX = Param("Sensex to Strike",90000,1,100000);
-ISWKYSX = ParamToggle( "Sensex Expry Weekly|Monthly", "Monthly|Weekly",0);
-FUTURESSX = ParamList("Sensex Futures Token","yes|no",0);
-OPTIONSSX = ParamList("Sensex Options Token","yes|no",0);
-IMPORTSX = ParamList("Sensex Import SymInfo","yes|no",1);
+ISWKYSX = ParamToggle( "Sensex Expry Weekly|Monthly", "Monthly|Weekly",1);
+FUTURESSX = ParamList("Sensex Futures Token","no|yes",1);
+OPTIONSSX = ParamList("Sensex Options Token","no|yes",1);
+IMPORTSX = ParamList("Sensex Import SymInfo","no|yes",1);
 _SECTION_END();
 
 
@@ -81,9 +81,9 @@ EXPDATESI = DateTimeFormat("%d",iEXPDATESI)+"-"+DateTimeFormat("%b",iEXPDATESI)+
 STRIKEMINSI = Param("Single FNO from Strike",0,1,300000);
 STRIKEMAXSI = Param("Single FNO to Strike",100000,1,200000);
 LINKFILELISTSI = ParamList("Single FNO Exch_Seg","Currency_Derivatives|NSE_Equity|Nfo_Equity_Derivatives|Nfo_Index_Derivatives|BSE_Equity|Nfo_Equity_Derivatives|Bfo_Index_Derivatives|BSE_Currency_Derivatives|Commodity",0);
-FUTURESSI = ParamList("Single FNO Futures Token","yes|no",0);
-OPTIONSSI = ParamList("Single FNO Options Token","yes|no",0);
-IMPORTSI = ParamList("Single FNO Import SymInfo","yes|no",1);
+FUTURESSI = ParamList("Single FNO Futures Token","no|yes",1);
+OPTIONSSI = ParamList("Single FNO Options Token","no|yes",0);
+IMPORTSI = ParamList("Single FNO Import SymInfo","no|yes",1);
 MARKETIDSI = Param("Single FNO Market ID",1,0,100);
 GROUPIDSI = Param("Single FNO Group ID",6,0,100);
 _SECTION_END();
@@ -97,9 +97,9 @@ iEXPDATEMX = ParamDate("MCX Options Exp Date",Now(1),2);
 EXPDATEMX = DateTimeFormat("%d",iEXPDATEMX)+"-"+DateTimeFormat("%b",iEXPDATEMX)+"-"+DateTimeFormat("%Y",iEXPDATEMX);
 STRIKEMINMX = Param("MCX from Strike",0,1,500000);
 STRIKEMAXMX = Param("MCX to Strike",100000,1,1000000);
-FUTURESMX = ParamList("MCX Futures Token","yes|no",0);
-OPTIONSMX = ParamList("MCX Options Token","yes|no",0);
-IMPORTMX = ParamList("MCX Import SymInfo","yes|no",1);
+FUTURESMX = ParamList("MCX Futures Token","no|yes",1);
+OPTIONSMX = ParamList("MCX Options Token","no|yes",0);
+IMPORTMX = ParamList("MCX Import SymInfo","no|yes",1);
 _SECTION_END();
 
 USMSCRIPT = DATAPATH+BROMAS+" Scrip Master.py";
@@ -166,7 +166,7 @@ ShellExecute(USMSCRIPT," \"1\" \"NIFTY\" \"\" \"Nfo_Index_Derivatives\" \""+EXPD
 //Banknifty Options
 if(GUIEVEID == 5 AND GUIEVENT == 1 )
 {
-ShellExecute(USMSCRIPT," \"1\" \"BANKNIFTY\" \"\" \"Nfo_Index_Derivatives\" \""+EXPDATEME+"\" \""+EXPDATEME+"\" \"1\" \""+STRIKEMINBN+"\" \""+STRIKEMAXBN+"\" \"\" \""+FUSUFFIX+"\" \""+OPSUFFIX+"\" \""+FUTURESBN+"\" \""+OPTIONSBN+"\" \""+DFEED+"\" \""+IMPORTBN+"\" \"1\" \"2\" \""+BROSYM+"\" ","",1);
+ShellExecute(USMSCRIPT," \"1\" \"BANKNIFTY\" \"\" \"Nfo_Index_Derivatives\" \""+EXPDATEME+"\" \""+EXPDATEME+"\" \"0\" \""+STRIKEMINBN+"\" \""+STRIKEMAXBN+"\" \"\" \""+FUSUFFIX+"\" \""+OPSUFFIX+"\" \""+FUTURESBN+"\" \""+OPTIONSBN+"\" \""+DFEED+"\" \""+IMPORTBN+"\" \"1\" \"2\" \""+BROSYM+"\" ","",1);
 }
 
 //Sensex F&O Options
