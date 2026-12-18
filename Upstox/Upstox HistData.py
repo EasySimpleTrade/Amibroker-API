@@ -1060,7 +1060,7 @@ if 'token' not in login_dict:
     sys.exit(1)
 
 
-access_token = ''#login_dict['token']
+access_token = login_dict['token']
 
 
 print(
